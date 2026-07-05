@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Admin\User\UserDetailApiResource;
+use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use NunoMaduro\Collision\Adapters\Laravel\ExceptionHandler;
 
 class UserController extends Controller
 {
@@ -20,9 +24,7 @@ class UserController extends Controller
             $usersQuery->where('email', 'like', '%' . $request->email . '%');
 
         $users = $usersQuery->paginate();
-        return response()->json([
-            'data' => $users
-        ]);
+        return UsersListApiResource::collection($users);
     }
 
     /**
@@ -31,7 +33,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         try {
-            $validator = Validator::makee($request->all(), [
+            $validator = Validator::make($request->all(), [
                 'first_name' => ['required', 'string', 'min:1', 'max:255'],
                 'last_name' => ['required', 'string', 'min:1', 'max:255'],
                 'email' => ['required', 'email', 'unique:users,email', 'max:255'],
@@ -47,6 +49,7 @@ class UserController extends Controller
             $inputs['password'] = Hash::make($inputs['password']);
             $user = User::create($inputs);
         }catch(\Throwable $th){
+            app()[ExceptionHandler::class]->report($th);
             return response()->json([
                 'message' => 'User creation failed',
             ], 500);
@@ -63,9 +66,7 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        return response()->json([
-            'data' => $user
-        ]);
+        return new UserDetailApiResource($user);
     }
 
     /**
@@ -73,7 +74,34 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        //
+        try {
+            $validator = Validator::make($request->all(), [
+                'first_name' => ['required', 'string', 'min:1', 'max:255'],
+                'last_name' => ['required', 'string', 'min:1', 'max:255'],
+                'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id), 'max:255'],
+                'password' => ['nullable', 'string', 'min:8', 'max:255'],
+            ]);
+    
+            if ($validator->fails())
+                return response()->json([
+                    'errors' => $validator->errors()    
+                ], 422);
+    
+            $inputs = $validator->validated();
+            if($request->has('password'))
+            $inputs['password'] = Hash::make($inputs['password']);
+            $user->update($inputs);
+        }catch(\Throwable $th){
+            app()[ExceptionHandler::class]->report($th);
+            return response()->json([
+                'message' => 'User creation failed',
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'User updated successfully',
+            'data' => $user
+        ]);
     }
 
     /**
@@ -81,6 +109,16 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        //
+        try {
+            $user->delete();
+        }catch(\Throwable $th){
+            app()[ExceptionHandler::class]->report($th);
+            return response()->json([
+                'message' => 'User deletion failed',
+            ], 500);
+        }
+        return response()->json([
+            'message' => 'User deleted successfully'
+        ]);
     }
 }
