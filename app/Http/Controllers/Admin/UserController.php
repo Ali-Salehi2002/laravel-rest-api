@@ -7,14 +7,19 @@ use App\Http\Resources\Admin\User\UserDetailApiResource;
 use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
 use App\RestfulApi\Facades\ApiResponce;
+use App\Services\UserService;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use NunoMaduro\Collision\Adapters\Laravel\ExceptionHandler;
 
 class UserController extends Controller
 {
+
+    public function __construct(private UserService $userService)
+    {
+    }
     /**
      * Display a listing of the resource.
      */
@@ -33,7 +38,6 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        try {
             $validator = Validator::make($request->all(), [
                 'first_name' => ['required', 'string', 'min:1', 'max:255'],
                 'last_name' => ['required', 'string', 'min:1', 'max:255'],
@@ -46,16 +50,13 @@ class UserController extends Controller
                     'errors' => $validator->errors()    
                 ], 422);
     
-            $inputs = $validator->validated();
-            $inputs['password'] = Hash::make($inputs['password']);
-            $user = User::create($inputs);
-        }catch(\Throwable $th){
-            app()[ExceptionHandler::class]->report($th);
 
-            return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
-        }
+            $result = $this->userService->registerUser($validator->validated());
 
-        return ApiResponce::setMessage('user created successfully')->setData($user)->response();
+            if(!$result->ok)
+                return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
+
+            return ApiResponce::setMessage('user created successfully')->setData($result->data)->response();
 
     }
 
