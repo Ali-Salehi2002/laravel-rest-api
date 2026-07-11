@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\User\UserDetailApiResource;
 use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
+use App\RestfulApi\Facades\ApiResponce;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -50,15 +51,12 @@ class UserController extends Controller
             $user = User::create($inputs);
         }catch(\Throwable $th){
             app()[ExceptionHandler::class]->report($th);
-            return response()->json([
-                'message' => 'User creation failed',
-            ], 500);
+
+            return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
         }
 
-        return response()->json([
-            'message' => 'User created successfully',
-            'data' => $user
-        ]);
+        return ApiResponce::setMessage('user created successfully')->setData($user)->response();
+
     }
 
     /**
@@ -120,5 +118,13 @@ class UserController extends Controller
         return response()->json([
             'message' => 'User deleted successfully'
         ]);
+    }
+
+    private function apiResponse($message = null, $data = null, $status = 200)
+    {
+        $body = [];
+        if($message) $body['message'] = $message;
+        if($data) $body['data'] = $data;
+        return response()->json($body, $status);
     }
 }
