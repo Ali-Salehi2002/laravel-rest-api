@@ -10,11 +10,7 @@ use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
 use App\RestfulApi\Facades\ApiResponce;
 use App\Services\UserService;
-use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -27,12 +23,12 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $usersQuery = User::query();
-        if($request->has('email'))
-            $usersQuery->where('email', 'like', '%' . $request->email . '%');
+        $result = $this->userService->getAllUsers($request->all());
 
-        $users = $usersQuery->paginate();
-        return UsersListApiResource::collection($users);
+        if(!$result->ok)
+            return ApiResponce::setMessage('somthing went erong!')->setStatus(500)->response();
+
+        return ApiResponce::setData(UsersListApiResource::collection($result->data)->resource)->response();
     }
 
     /**
@@ -55,7 +51,12 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        return new UserDetailApiResource($user);
+        $result = $this->userService->getUserInfo($user);
+
+        if(!$result->ok)
+            return ApiResponce::setMessage('somthing went erong!')->setStatus(500)->response();
+
+        return ApiResponce::setData(new UserDetailApiResource($result->data))->response();
     }
 
     /**
@@ -63,24 +64,12 @@ class UserController extends Controller
      */
     public function update(UserUpdateApiRequest $request, User $user)
     {
-        try {
-            $inputs = $request->validated();
+        $result = $this->userService->updateUser($request->validated() , $user);
 
-            if($request->has('password'))
-                $inputs['password'] = Hash::make($inputs['password']);
+        if(!$result->ok)
+            return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
 
-            $user->update($inputs);
-        }catch(\Throwable $th){
-            app()[ExceptionHandler::class]->report($th);
-            return response()->json([
-                'message' => 'User creation failed',
-            ], 500);
-        }
-
-        return response()->json([
-            'message' => 'User updated successfully',
-            'data' => $user
-        ]);
+        return ApiResponce::setMessage('user updated successfully')->setData($result->data)->response();
     }
 
     /**
@@ -88,24 +77,11 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        try {
-            $user->delete();
-        }catch(\Throwable $th){
-            app()[ExceptionHandler::class]->report($th);
-            return response()->json([
-                'message' => 'User deletion failed',
-            ], 500);
-        }
-        return response()->json([
-            'message' => 'User deleted successfully'
-        ]);
-    }
+        $result = $this->userService->deleteUser($user);
 
-    private function apiResponse($message = null, $data = null, $status = 200)
-    {
-        $body = [];
-        if($message) $body['message'] = $message;
-        if($data) $body['data'] = $data;
-        return response()->json($body, $status);
+        if(!$result->ok)
+            return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
+
+        return ApiResponce::setMessage('user deleted successfully')->response();
     }
 }
