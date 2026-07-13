@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\User\UserStoreRequest;
 use App\Http\Resources\Admin\User\UserDetailApiResource;
 use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
@@ -36,22 +37,10 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(UserStoreRequest $request)
     {
-            $validator = Validator::make($request->all(), [
-                'first_name' => ['required', 'string', 'min:1', 'max:255'],
-                'last_name' => ['required', 'string', 'min:1', 'max:255'],
-                'email' => ['required', 'email', 'unique:users,email', 'max:255'],
-                'password' => ['required', 'string', 'min:8', 'max:255'],
-            ]);
-    
-            if ($validator->fails())
-                return response()->json([
-                    'errors' => $validator->errors()    
-                ], 422);
-    
 
-            $result = $this->userService->registerUser($validator->validated());
+            $result = $this->userService->registerUser($request->validated());
 
             if(!$result->ok)
                 return ApiResponce::setMessage('User creation failed')->setStatus(500)->response();
