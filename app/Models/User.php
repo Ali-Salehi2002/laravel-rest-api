@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use App\Base\traits\HasRules;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable , HasRules;
 
 
     /**
@@ -53,4 +55,11 @@ class User extends Authenticatable
     {
         return $this->first_name . ' ' . $this->last_name;
     }
+
+    protected static $rules = [
+        'first_name' => ['required', 'string', 'min:1', 'max:255'],
+        'last_name' => ['required', 'string', 'min:1', 'max:255'],
+        'email' => ['required', 'email', 'unique:users,email', 'max:255'],
+        'password' => ['required', 'string', 'min:8', 'max:255'],
+    ];
 }
