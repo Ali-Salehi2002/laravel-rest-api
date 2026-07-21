@@ -16,7 +16,7 @@ class LoginController extends Controller
         }
 
         $user = Auth::user();
-        $token = $user->createToken('API TOKEN')->plainTextToken;
+        $token = $user->createToken($request->header('User_Agent'))->plainTextToken;
 
         return ApiResponce::setAppends([
             'name' => $user->full_name,
