@@ -18,4 +18,14 @@ class ApiFormRequest extends FormRequest
             ], 422
         ));
     }
+
+    #[Override]
+    protected function failedAuthorization()
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'message' => 'Access denied'    
+            ], 403
+        ));
+    }
 }

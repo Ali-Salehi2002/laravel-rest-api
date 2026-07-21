@@ -5,6 +5,7 @@ namespace App\Http\ApiRequests\Admin\User;
 use App\Models\User;
 use App\RestfulApi\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Gate;
 
 class UserStoreApiRequest extends ApiFormRequest
 {
@@ -13,7 +14,7 @@ class UserStoreApiRequest extends ApiFormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return Gate::allows('test');
     }
 
     /**
