@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\ApiRequests\Admin\User\UserDeleteApiRequest;
+use App\Http\ApiRequests\Admin\User\UserIndexApiRequest;
+use App\Http\ApiRequests\Admin\User\UserShowApiRequest;
 use App\Http\ApiRequests\Admin\User\UserStoreApiRequest;
 use App\Http\ApiRequests\Admin\User\UserUpdateApiRequest;
 use App\Http\Controllers\Controller;
@@ -22,7 +25,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(UserIndexApiRequest $request)
     {
         $result = $this->userService->getAllUsers($request->all());
 
@@ -50,7 +53,7 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(User $user)
+    public function show(UserShowApiRequest $request , User $user)
     {
         $result = $this->userService->getUserInfo($user);
 
@@ -76,7 +79,7 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user)
+    public function destroy(UserDeleteApiRequest $request , User $user)
     {
         $result = $this->userService->deleteUser($user);
 
