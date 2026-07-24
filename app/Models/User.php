@@ -99,4 +99,8 @@ class User extends Authenticatable
         'email' => ['required', 'email', 'unique:users,email', 'max:255'],
         'password' => ['required', 'string', 'min:8', 'max:255'],
     ];
+
+    public function roles(){
+        return $this->belongsToMany(Role::class);
+    }
 }
