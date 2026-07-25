@@ -2,6 +2,7 @@
 
 namespace App\Http\ApiRequests\Admin\Role;
 
+use App\Models\Role;
 use App\RestfulApi\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -22,8 +23,8 @@ class RoleUpdateApiRequest extends ApiFormRequest
      */
     public function rules(): array
     {
-        return [
-
-        ];
+        return Role::rules([
+            'name' => 'required|string|unique:roles,name,'.$this->role->id,
+        ]);
     }
 }

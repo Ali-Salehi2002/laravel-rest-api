@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Base\ServiceResult;
 use App\Base\ServiceWrapper;
 use App\Models\User;
-use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Hash;
 
 class UserService{
