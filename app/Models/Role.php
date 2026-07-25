@@ -17,7 +17,7 @@ class Role extends Model
         'name' => 'required|string|unique:roles,name',
         'display_name' => 'required|string',
         'permissions' => 'required|array',
-        'permissons.*' => 'exists:permissions,id'
+        'permissions.*' => 'exists:permissions,id'
     ];
     
     public function permissions(){

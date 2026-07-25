@@ -25,6 +25,8 @@ return new class extends Migration
             $table->unsignedBigInteger('role_id');
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('no action');
             $table->foreign('role_id')->references('id')->on('roles')->onUpdate('cascade')->onDelete('no action');
+
+            $table->primary(['user_id' , 'role_id']);
         });
 
         Schema::create('permissions', function (Blueprint $table) {
@@ -40,6 +42,7 @@ return new class extends Migration
             $table->unsignedBigInteger('permission_id');
             $table->foreign('role_id')->references('id')->on('roles')->onUpdate('cascade')->onDelete('no action');
             $table->foreign('permission_id')->references('id')->on('permissions')->onUpdate('cascade')->onDelete('no action');
+            $table->primary(['role_id' , 'permission_id ']);
         });
         
     }
