@@ -21,10 +21,14 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Permission::with('roles')->each(function ($permission) {
-            Gate::define($permission->name , function ($user) use ($permission){
-                return !!$permission->roles->intersect($user->roles)->count();
-            });
+        Gate::before(function ($user, string $ability) {
+            $permission = Permission::with('roles')->firstWhere('name', $ability);
+
+            if (! $permission) {
+                return null; // not a permission-based ability, let other gates handle it
+            }
+
+            return $permission->roles->intersect($user->roles)->count() > 0 ? true : null;
         });
     }
 }

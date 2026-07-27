@@ -42,7 +42,7 @@ return new class extends Migration
             $table->unsignedBigInteger('permission_id');
             $table->foreign('role_id')->references('id')->on('roles')->onUpdate('cascade')->onDelete('no action');
             $table->foreign('permission_id')->references('id')->on('permissions')->onUpdate('cascade')->onDelete('no action');
-            $table->primary(['role_id' , 'permission_id ']);
+            $table->primary(['role_id' , 'permission_id']);
         });
         
     }
